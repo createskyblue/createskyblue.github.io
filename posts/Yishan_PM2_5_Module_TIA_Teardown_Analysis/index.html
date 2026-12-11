@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拆解分析 益杉科技 pm2.5 颗粒计数器模块 跨阻放大器 - CacheRivulet小记</title>
+  <meta name="description" content="">
+  <meta name="author" content="createskyblue">
+  <meta name="robots" content="index, follow">
+  <meta property="article:tag" content="跨阻放大器">
+  <meta property="article:published_time" content="2026-12-11">
+  <meta property="og:title" content="拆解分析 益杉科技 pm2.5 颗粒计数器模块 跨阻放大器">
+  <meta property="og:description" content="">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://createskyblue.github.io/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/">
+  <meta property="og:site_name" content="CacheRivulet小记">
+  <link rel="canonical" href="https://createskyblue.github.io/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/">
+  <link rel="alternate" type="application/atom+xml" href="../feed.xml" title="CacheRivulet小记 Atom Feed">
+  <link rel="stylesheet" href="../post-styles.css">
+  <link rel="stylesheet" href="../katex.min.css">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "拆解分析 益杉科技 pm2.5 颗粒计数器模块 跨阻放大器",
+  "description": "",
+  "datePublished": "2026-12-11",
+  "author": {
+    "@type": "Person",
+    "@id": "https://github.com/createskyblue#person",
+    "name": "createskyblue",
+    "email": "createskyblue@outlook.com",
+    "url": "https://github.com/createskyblue",
+    "sameAs": [
+      "https://github.com/createskyblue"
+    ]
+  },
+  "url": "https://createskyblue.github.io/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://createskyblue.github.io/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/"
+  },
+  "keywords": "跨阻放大器"
+}</script>
+  <meta name="author-email" content="createskyblue@outlook.com">
+  <meta name="author-github" content="https://github.com/createskyblue">
+  <meta property="article:author" content="https://github.com/createskyblue">
+  <link rel="author" href="https://github.com/createskyblue">
+</head>
+<body>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">拆解分析 益杉科技 pm2.5 颗粒计数器模块 跨阻放大器</h1>
+  <article class="article-body">
+<h2>益杉科技 PM2.5 颗粒计数器模块跨阻放大器（AFE）拆解分析</h2>
+<p>微弱颗粒散射光信号具有<strong>电流小、脉宽窄、易受背景与慢漂影响</strong>的特点。该方案基于光电探测器、双通道运放 <strong>TP1252</strong> 与 <strong>SPX3819M5</strong> 供电架构，采用“跨阻放大（TIA）+ 交流耦合 + 同相放大滤波”两级模拟前端，适配 <code>+3.3V</code> 单电源供电与 <code>MCU_ADC</code> 脉冲采样。</p>
+<p><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211171849-qogg.webp" alt="原理图"></p>
+<h3>一、 光电转换与跨阻放大级</h3>
+<ul>
+<li><strong>单电源偏置与极性匹配</strong>：<code>+3.3V</code> 经 <code>R2</code>（<code>4.7kΩ</code>）与 <code>R3</code>（<code>100Ω</code>）分压，在同相输入端（Pin 3）建立约 <code>68.7 mV</code> 的偏置参考电压，<code>C2</code>（<code>100nF</code>）对地滤波稳固电位。参照 TI 跨阻放大电路思路，将参考电位作为单电源下的偏置基准，使光电流转电压时向正方向摆动，避免单电源近地死区削波。</li>
+<li><strong>跨阻转换与相位补偿</strong>：光电探测器接入输入节点，<code>R1</code>（<code>10MΩ</code>）将光电流转换为电压信号；<code>C1</code>（<code>TBD</code>）用于跨阻环路相位补偿与高频噪声抑制，防止结电容与杂散电容引发环路自激或振铃。</li>
+</ul>
+<h3>二、 级间交流耦合与低频抑制</h3>
+<ul>
+<li>第一级输出（Pin 1）经 <code>C4</code>（<code>100nF</code>）交流耦合至第二级同相端（Pin 5），隔断直流偏置与慢速漂移。</li>
+<li>在小信号交流等效下，<code>C4</code>（<code>100nF</code>）与后级偏置等效电阻（<code>R5 || R4 = 2MΩ || 510Ω ≈ 510Ω</code>）构成约 <code>3.12 kHz</code> 一阶高通滤波器，削弱直流及低频背景干扰，保留较快的颗粒散射脉冲。</li>
+</ul>
+<h3>三、 第二级同相放大与低通滤波</h3>
+<ul>
+<li><strong>同相比例放大</strong>：第二级通过 <code>R5</code>（<code>2MΩ</code>）与 <code>R4</code>（<code>510Ω</code>）提供直流偏置参考路径，交流增益约为 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mfrac><msub><mi>R</mi><mn>6</mn></msub><msub><mi>R</mi><mn>7</mn></msub></mfrac><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>220</mn><mtext>k</mtext><mi mathvariant="normal">Ω</mi></mrow><mrow><mn>3</mn><mtext>k</mtext><mi mathvariant="normal">Ω</mi></mrow></mfrac><mo>≈</mo><mn>74.3</mn></mrow><annotation encoding="application/x-tex">1 + \frac{R_6}{R_7} = 1 + \frac{220\text{k}\Omega}{3\text{k}\Omega} \approx 74.3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.3335em;vertical-align:-0.4451em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8884em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0077em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">7</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.4101em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0077em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">6</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4451em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2251em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8801em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span><span class="mord text mtight"><span class="mord mtight">k</span></span><span class="mord mtight">Ω</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">220</span><span class="mord text mtight"><span class="mord mtight">k</span></span><span class="mord mtight">Ω</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">74.3</span></span></span></span></span> 倍。</li>
+<li><strong>高频滤波与 <code>MCU_ADC</code> 采样</strong>：<code>R6</code>（<code>220kΩ</code>）与 <code>C5</code>（<code>TBD</code>）并联构成反馈低通滤波，抑制高频噪声并平滑脉冲后送入 <code>MCU_ADC</code>，用于脉冲计数与幅值判别。</li>
+</ul>
+<h2>实物图</h2>
+<table>
+<thead>
+<tr>
+<th align="center"></th>
+<th align="center"></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211163028-lneu.webp" alt="PixPin_2026-12-12_00-30-25"></td>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211163043-doqn.webp" alt="PixPin_2026-12-12_00-30-42"></td>
+</tr>
+<tr>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211163055-hf0o.webp" alt="PixPin_2026-12-12_00-30-54"></td>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211163102-p1wq.webp" alt="PixPin_2026-12-12_00-31-00"></td>
+</tr>
+<tr>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/cover.webp" alt="PixPin_2026-12-12_00-31-07"></td>
+<td align="center"></td>
+</tr>
+</tbody></table>
+<h2>参考资料</h2>
+<table>
+<thead>
+<tr>
+<th align="center"></th>
+<th align="center"></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211130656-0lwd.webp" alt="运放TP1252介绍页"></td>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211130715-c6ez.webp" alt="运放TP1252介绍页_参数"></td>
+</tr>
+<tr>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211130901-qp6r.webp" alt="电源芯片LDO_SPX3819M5"></td>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211130922-1ls3.webp" alt="电源芯片LDO_SPX3819M5_参数"></td>
+</tr>
+<tr>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211162825-iujp.webp" alt="PixPin_2026-12-12_00-28-22"></td>
+<td align="center"><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211162818-xmee.webp" alt="PixPin_2026-12-12_00-28-16"></td>
+</tr>
+</tbody></table>
+<p><img src="/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/assets/img-20261211162159-q8g0.webp" alt="德州仪器_跨阻放大器电路参考文献"></p>
+
+  </article>
+  <footer class="post-footer">
+    <a href="/" class="back-link">← 返回首页</a>
+    <span class="post-meta">发布于 2026-12-11 · createskyblue</span>
+    <address class="post-author-contact">作者：createskyblue · <a href="mailto:createskyblue@outlook.com">邮箱</a> · <a href="https://github.com/createskyblue" rel="me author">GitHub</a></address>
+  </footer>
+  <script>
+  // 直接访问此页面时，跳转到首页并自动打开文章
+  if (window.top === window) {
+    window.location.replace('/?article=Yishan_PM2_5_Module_TIA_Teardown_Analysis');
+  }
+  </script>
+</body>
+</html>

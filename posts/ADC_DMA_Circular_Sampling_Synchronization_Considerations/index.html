@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADC 循环采样与 DMA 循环传输的同步设计 参考通道校验与异常自动重同步机制 - CacheRivulet小记</title>
+  <meta name="description" content="ADC + DMA 同步采样 参考通道校验与重同步">
+  <meta name="author" content="createskyblue">
+  <meta name="robots" content="index, follow">
+  
+  <meta property="article:published_time" content="2026-12-09">
+  <meta property="og:title" content="ADC 循环采样与 DMA 循环传输的同步设计 参考通道校验与异常自动重同步机制">
+  <meta property="og:description" content="ADC + DMA 同步采样 参考通道校验与重同步">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://createskyblue.github.io/posts/ADC_DMA_Circular_Sampling_Synchronization_Considerations/">
+  <meta property="og:site_name" content="CacheRivulet小记">
+  <link rel="canonical" href="https://createskyblue.github.io/posts/ADC_DMA_Circular_Sampling_Synchronization_Considerations/">
+  <link rel="alternate" type="application/atom+xml" href="../feed.xml" title="CacheRivulet小记 Atom Feed">
+  <link rel="stylesheet" href="../post-styles.css">
+  <link rel="stylesheet" href="../katex.min.css">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "ADC 循环采样与 DMA 循环传输的同步设计\n参考通道校验与异常自动重同步机制",
+  "description": "ADC + DMA 同步采样\n参考通道校验与重同步",
+  "datePublished": "2026-12-09",
+  "author": {
+    "@type": "Person",
+    "@id": "https://github.com/createskyblue#person",
+    "name": "createskyblue",
+    "email": "createskyblue@outlook.com",
+    "url": "https://github.com/createskyblue",
+    "sameAs": [
+      "https://github.com/createskyblue"
+    ]
+  },
+  "url": "https://createskyblue.github.io/posts/ADC_DMA_Circular_Sampling_Synchronization_Considerations/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://createskyblue.github.io/posts/ADC_DMA_Circular_Sampling_Synchronization_Considerations/"
+  }
+}</script>
+  <meta name="author-email" content="createskyblue@outlook.com">
+  <meta name="author-github" content="https://github.com/createskyblue">
+  <meta property="article:author" content="https://github.com/createskyblue">
+  <link rel="author" href="https://github.com/createskyblue">
+</head>
+<body>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">ADC 循环采样与 DMA 循环传输的同步设计 参考通道校验与异常自动重同步机制</h1>
+  <article class="article-body">
+<h1>ADC 循环采样与 DMA 循环传输的同步设计</h1>
+<h2>摘要</h2>
+<p>循环采样下，启停不同步或缓冲区分块不当会导致“通道错位”，即采样值落入软件预期属于其他通道的缓冲区位置。通过每轮首项接入参考通道做窗口校验，并在校验失败时丢弃异常块、重置并重启 ADC 与 DMA，可自动恢复同步。</p>
+<h2>通道错位</h2>
+<p>ADC 按扫描序列转换，DMA 按到达顺序写入缓冲区，软件按缓冲区偏移量解析通道。</p>
+<p>当扫描顺序为参考通道、<code>CH0</code>、<code>CH1</code> 时，DMA 写入参考样本后，下一个位置对应 <code>CH0</code>。</p>
+<p>若仅重启 ADC，ADC 会再次从参考通道开始转换，但 DMA 仍向 <code>CH0</code> 的位置写入。软件按固定顺序读取后，后续样本就会归入错误通道。</p>
+<p><img src="/posts/ADC_DMA_Circular_Sampling_Synchronization_Considerations/assets/img-20261209001816-4ou7.webp" alt="ADC 扫描序列与 DMA 缓冲区错位示意图"></p>
+<h2>常见故障</h2>
+<table>
+<thead>
+<tr>
+<th>故障</th>
+<th>原因</th>
+<th>表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>通道错位</td>
+<td>启停不同步，或缓冲区分块与扫描轮次不对齐；例如仅重启 ADC</td>
+<td>样本落在其他通道的预期位置，通道对应关系错误</td>
+</tr>
+<tr>
+<td>配置错误</td>
+<td>单段缓冲区的传输样本数不是单轮扫描通道数的整数倍；<br>或数据位宽与 ADC 结果寄存器、缓冲区元素类型不匹配</td>
+<td>分段起始通道偏移，或读取到的采样数值异常</td>
+</tr>
+<tr>
+<td>缓冲区覆盖</td>
+<td>中断响应或任务处理超时，或调试暂停期间 DMA 继续搬运</td>
+<td>同一段数据或数据块中混入新旧采样值</td>
+</tr>
+<tr>
+<td>采集或传输异常</td>
+<td>ADC 溢出或 DMA 传输错误</td>
+<td>数据丢失或缓冲区停止更新</td>
+</tr>
+</tbody></table>
+<h2>设计措施</h2>
+<table>
+<thead>
+<tr>
+<th>措施</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对齐缓冲区与位宽</td>
+<td>使单段缓冲区包含整数轮完整扫描；统一 ADC 对齐与位宽、DMA 源与目的宽度以及数组类型</td>
+</tr>
+<tr>
+<td>交替处理分段</td>
+<td>写满前半段时处理前半段，写满后半段时处理后半段；在下一轮覆盖前完成读取或复制</td>
+</tr>
+<tr>
+<td>校验参考通道</td>
+<td>将接稳定已知电平的参考通道设为扫描第 1 项，检查每轮开头的采样码值</td>
+</tr>
+<tr>
+<td>自动重同步</td>
+<td>校验超窗时置位错误标志、丢弃当前数据块，重置并重启 ADC 与 DMA</td>
+</tr>
+</tbody></table>
+<h2>参考通道校验</h2>
+<p>参考通道校验是指在 ADC 扫描序列的第 1 位插入一个电平已知且稳定的参考通道，用来标识每轮扫描的起始位置。</p>
+<p>这个参考通道可以是芯片内部参考源、外部基准电压，也可以是电压已知的电平。</p>
+<p>按参考电平对应的理论 ADC 码值设定上下限窗口，并为参考源精度误差和采样噪声预留裕量。</p>
+<p>当前段缓冲区写完后，逐轮检查这段数据里每轮的首项采样值。任一参考样本超出窗口，立即置位错误标志、丢弃整块数据并触发重同步。</p>
+<h2>故障恢复</h2>
+<p>先停止 ADC 与 DMA，按芯片手册清除残留转换结果、溢出与传输标志，并丢弃未处理的旧数据通知。随后将 DMA 内存指针与传输计数器恢复到初始起点。</p>
+<p>DMA 就绪后启动 ADC，使首轮参考通道样本写入缓冲区起始位置。连续或新数据块通过校验后，清除错误标志并恢复正常输出。上电初始化、校准及变更扫描通道时执行相同启停流程。</p>
+
+  </article>
+  <footer class="post-footer">
+    <a href="/" class="back-link">← 返回首页</a>
+    <span class="post-meta">发布于 2026-12-09 · createskyblue</span>
+    <address class="post-author-contact">作者：createskyblue · <a href="mailto:createskyblue@outlook.com">邮箱</a> · <a href="https://github.com/createskyblue" rel="me author">GitHub</a></address>
+  </footer>
+  <script>
+  // 直接访问此页面时，跳转到首页并自动打开文章
+  if (window.top === window) {
+    window.location.replace('/?article=ADC_DMA_Circular_Sampling_Synchronization_Considerations');
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电源地分割与共模噪声引发麦克风识别异常的排查与整改 - CacheRivulet小记</title>
+  <meta name="description" content="地回流路径受阻 麦克风识别失效排查">
+  <meta name="author" content="createskyblue">
+  <meta name="robots" content="index, follow">
+  
+  <meta property="article:published_time" content="2026-12-08">
+  <meta property="og:title" content="电源地分割与共模噪声引发麦克风识别异常的排查与整改">
+  <meta property="og:description" content="地回流路径受阻 麦克风识别失效排查">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://createskyblue.github.io/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/">
+  <meta property="og:site_name" content="CacheRivulet小记">
+  <link rel="canonical" href="https://createskyblue.github.io/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/">
+  <link rel="alternate" type="application/atom+xml" href="../feed.xml" title="CacheRivulet小记 Atom Feed">
+  <link rel="stylesheet" href="../post-styles.css">
+  <link rel="stylesheet" href="../katex.min.css">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "电源地分割与共模噪声引发麦克风识别异常的排查与整改",
+  "description": "地回流路径受阻\n麦克风识别失效排查",
+  "datePublished": "2026-12-08",
+  "author": {
+    "@type": "Person",
+    "@id": "https://github.com/createskyblue#person",
+    "name": "createskyblue",
+    "email": "createskyblue@outlook.com",
+    "url": "https://github.com/createskyblue",
+    "sameAs": [
+      "https://github.com/createskyblue"
+    ]
+  },
+  "url": "https://createskyblue.github.io/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://createskyblue.github.io/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/"
+  }
+}</script>
+  <meta name="author-email" content="createskyblue@outlook.com">
+  <meta name="author-github" content="https://github.com/createskyblue">
+  <meta property="article:author" content="https://github.com/createskyblue">
+  <link rel="author" href="https://github.com/createskyblue">
+</head>
+<body>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">电源地分割与共模噪声引发麦克风识别异常的排查与整改</h1>
+  <article class="article-body">
+<h1>地完整设计缺陷致麦克风语音识别失效</h1>
+<h2>1. 概述</h2>
+<p>分析一块带电机驱动与语音识别芯片的两层 PCB 在电机启动后语音识别失效的问题。实测表明，信号走线切割了参考地铜，电机回流绕行经过麦克风音频线下方，抬升了麦克风附近的地电位与共模噪声；麦克风差分对 <code>MICP_L</code> 与 <code>MICN_L</code> 相差约 1 cm 的布线不对称，又促使部分共模干扰转为差模干扰。将电机 FPC 的 <code>GND</code> 飞线直连电池负极后，地电位波动减小，语音识别恢复部分响应。</p>
+<h2>2. 麦克风输入波形</h2>
+<p>电机停转时，<code>MICP_L</code> 和 <code>MICN_L</code> 语音波形幅度约 100 mV；电机启动后干扰包络约 200 mV。图 1 和图 2 为两路信号各自对地波形。</p>
+<p><img src="/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/assets/img-20261208124110-3svh.webp" alt="图 1. 电机停转时的麦克风输入波形"></p>
+<p><em>图 1. 电机停转时的麦克风输入波形</em></p>
+<p><img src="/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/assets/img-20261208124154-4uhs.webp" alt="图 2. 电机运行时的麦克风输入波形"></p>
+<p><em>图 2. 电机运行时的麦克风输入波形</em></p>
+<p><img src="/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/assets/img-20261211172544-by86.webp" alt="01和02_转动前后对比"></p>
+<p>*图 3. 4台和2台电机电机接入时的麦克风共模和差模干扰</p>
+<h2>3. 回流路径与飞线验证</h2>
+<p>图 4 中黄色走线切割蓝色地铜，电机 FPC 回流绕过分割区，经红色麦克风音频线下方返回电池负极。</p>
+<p><img src="/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/assets/img-20261208125009-v1n2.webp" alt="图 4. 脱敏后的 PCB 布局示意"></p>
+<p><em>图 4. PCB 布局示意（脱敏示意 非实际比例）</em>
+<br><br>
+<code>MICP_L</code> 与 <code>MICN_L</code> 走线相差约 1 cm，若两路对噪声耦合不同，共模尖峰相减后会残留差模分量，劣化前端信噪比。</p>
+<p>以电池负极为参考测麦克风附近地电位，波形 FFT 可见 24 kHz 及其谐波，与电机驱动载波频率一致。用粗导线将电机 FPC <code>GND</code> 直连电池负极后，同一测点地电位波动减小（图 5、图 6），语音识别恢复部分响应；仍仅部分恢复，说明两层板地铜碎片化或电源与空间耦合仍存次级影响。</p>
+<p><img src="/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/assets/img-20261208124321-gvkk.webp" alt="图 5. 飞线前的地电位波形"></p>
+<p><em>图 5. 飞线前：麦克风附近地相对电池负极的电压</em></p>
+<p><img src="/posts/Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure/assets/img-20261208124359-52g4.webp" alt="图 6. 飞线后的地电位波形"></p>
+<p><em>图 6. 飞线后：同一测点的电压</em></p>
+<h2>4. PCB 设计建议</h2>
+<ul>
+<li><strong>隔离电机回流</strong>：缩短大电流回流环路，禁止电机回流穿越麦克风走线与语音芯片模拟区下方。</li>
+<li><strong>保持参考地完整</strong>：减少音频线下方走线切割，必要时增加接地过孔降低局部回流阻抗。</li>
+<li><strong>保证差分对对称</strong>：<code>MICP_L</code> 与 <code>MICN_L</code> 尽量等长、紧邻且对称布线，减少共模转差模。</li>
+<li><strong>加强前端滤波与去耦</strong>：在麦克风偏置与模拟供电引脚就近放置去耦电容，抑制 24 kHz 载波及谐波进入前端。</li>
+</ul>
+
+  </article>
+  <footer class="post-footer">
+    <a href="/" class="back-link">← 返回首页</a>
+    <span class="post-meta">发布于 2026-12-08 · createskyblue</span>
+    <address class="post-author-contact">作者：createskyblue · <a href="mailto:createskyblue@outlook.com">邮箱</a> · <a href="https://github.com/createskyblue" rel="me author">GitHub</a></address>
+  </footer>
+  <script>
+  // 直接访问此页面时，跳转到首页并自动打开文章
+  if (window.top === window) {
+    window.location.replace('/?article=Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure');
+  }
+  </script>
+</body>
+</html>
