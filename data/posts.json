@@ -1,10 +1,39 @@
 {
   "posts": [
     {
+      "id": "50Hz_Active_Twin_T_Notch_Filter_Analysis",
+      "slug": "50Hz_Active_Twin_T_Notch_Filter_Analysis",
+      "title": "50 Hz 双 T 有源陷波滤波器设计",
+      "coverText": "抑制50Hz工频干扰\n双T有源陷波\n滤波器设计",
+      "date": "2026-12-15",
+      "author": "createskyblue",
+      "category": "50Hz_Active_Twin_T_Notch_Filter_Analysis",
+      "categories": [
+        "算法与信号处理",
+        "工程笔记"
+      ],
+      "softCategories": [],
+      "tags": [
+        "陷波",
+        "滤波",
+        "50hz"
+      ],
+      "coverImage": "",
+      "featured": true,
+      "hidden": false,
+      "relatedSlugs": [
+        "Yishan_PM2_5_Module_TIA_Teardown_Analysis",
+        "hampel-filter-algorithm",
+        "crystal-load-capacitance-matching",
+        "CH584F_EPD_tempHumPlot",
+        "mcu-timer-pulse-width-capture"
+      ]
+    },
+    {
       "id": "Yishan_PM2_5_Module_TIA_Teardown_Analysis",
       "slug": "Yishan_PM2_5_Module_TIA_Teardown_Analysis",
       "title": "拆解分析 益杉科技 pm2.5 颗粒计数器模块 跨阻放大器",
-      "coverText": "",
+      "coverText": "跨阻放大器",
       "date": "2026-12-11",
       "author": "createskyblue",
       "category": "Yishan_PM2_5_Module_TIA_Teardown_Analysis",
@@ -16,15 +45,15 @@
       "tags": [
         "跨阻放大器"
       ],
-      "coverImage": "/posts/Yishan_PM2_5_Module_TIA_Teardown_Analysis/cover.webp",
+      "coverImage": "",
       "featured": true,
       "hidden": false,
       "relatedSlugs": [
         "crystal-load-capacitance-matching",
+        "50Hz_Active_Twin_T_Notch_Filter_Analysis",
         "mcu-timer-pulse-width-capture",
-        "pfm_load_characterization_summary",
-        "gas_stove_timer_encoder_wetting_standby_1p6ma",
-        "stm32l496-clock-tree-power-benchmark"
+        "stm32l496-clock-tree-power-benchmark",
+        "gas_stove_timer_encoder_wetting_standby_1p6ma"
       ]
     },
     {
@@ -72,8 +101,8 @@
         "audio-triangulation-tdoa",
         "air001-light-sensing-mutation-switch-433rf",
         "esp32s3-fastcharger-repair",
-        "Yishan_PM2_5_Module_TIA_Teardown_Analysis",
-        "parasitic-cap-cable-coupling"
+        "parasitic-cap-cable-coupling",
+        "使用VNA进行阻抗匹配"
       ]
     },
     {
@@ -180,7 +209,7 @@
         "Yishan_PM2_5_Module_TIA_Teardown_Analysis",
         "gas_stove_timer_encoder_wetting_standby_1p6ma",
         "pfm_load_characterization_summary",
-        "tinyframe-footprint-py32f002a"
+        "50Hz_Active_Twin_T_Notch_Filter_Analysis"
       ]
     },
     {
@@ -1096,7 +1125,7 @@
         "RTOS"
       ],
       "coverImage": "",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "loxseq-intro",
@@ -1158,7 +1187,7 @@
         "音效"
       ],
       "coverImage": "/posts/skeuomorphic-instrument-panel/cover.webp",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "sine-wavetable-bitmask",
@@ -1220,7 +1249,7 @@
         "工程调试"
       ],
       "coverImage": "",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "rtthread-ble-ch585",
@@ -1801,7 +1830,7 @@
         "传感器"
       ],
       "coverImage": "/posts/epaper-sensor-trend/co2-mode.webp",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "lvgl-web-screenshot",
@@ -2143,7 +2172,7 @@
         "A/B分区"
       ],
       "coverImage": "",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "ab-partition-flash-store",
@@ -2421,7 +2450,7 @@
         "信号处理"
       ],
       "coverImage": "/posts/downsampling-demo/cover.webp",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "sine-wavetable-bitmask",
@@ -3299,7 +3328,7 @@
         "工程调试"
       ],
       "coverImage": "",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "mcu-low-power-io-interrupt-timing",
@@ -3619,7 +3648,7 @@
         "中断"
       ],
       "coverImage": "",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "wch-ch58x-stm32-gpio-low-power",
@@ -4384,7 +4413,7 @@
         "边缘AI"
       ],
       "coverImage": "",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "relatedSlugs": [
         "tiny-ml-vibration-tflm",
@@ -5082,7 +5111,7 @@
       "id": "工程笔记",
       "name": "工程笔记",
       "icon": null,
-      "count": 114
+      "count": 115
     },
     {
       "id": "低功耗",
@@ -5097,6 +5126,12 @@
       "count": 21
     },
     {
+      "id": "算法与信号处理",
+      "name": "算法与信号处理",
+      "icon": null,
+      "count": 18
+    },
+    {
       "id": "通信与协议",
       "name": "通信与协议",
       "icon": null,
@@ -5107,12 +5142,6 @@
       "name": "MCU与驱动",
       "icon": null,
       "count": 18
-    },
-    {
-      "id": "算法与信号处理",
-      "name": "算法与信号处理",
-      "icon": null,
-      "count": 17
     },
     {
       "id": "开源项目",
@@ -5176,7 +5205,7 @@
       "parentId": null,
       "order": 0,
       "desc": "正向的设计与实现记录：我怎么做出来一个东西。按技术领域分了子类，未归类的零散记录留在本页",
-      "count": 114,
+      "count": 115,
       "showInSidebar": true,
       "x": 234,
       "y": 541
@@ -5286,7 +5315,7 @@
       "parentId": "工程笔记",
       "order": 3,
       "desc": "滤波、变换、量化、TinyML 与空间索引——把噪声变成结论",
-      "count": 17,
+      "count": 18,
       "showInSidebar": true,
       "x": 346,
       "y": 721

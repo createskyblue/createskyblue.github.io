@@ -12,11 +12,11 @@
     "perf-flamegraph-basics": true,
     "old-phone-cross-compile-sandbox": false,
     "dual-clock-rtc-fusion": true,
-    "esp-idf-task-iterator-stuck": true,
+    "esp-idf-task-iterator-stuck": false,
     "lvgl-web-screenshot": false,
-    "skeuomorphic-instrument-panel": true,
+    "skeuomorphic-instrument-panel": false,
     "hall-power-cycle-counting-limit": true,
-    "ble-provisioning-wifi-conflict": true,
+    "ble-provisioning-wifi-conflict": false,
     "flashdb-mqtt-outbox": true,
     "iotspool-internals": false,
     "iotspool-mqtt-spool": false,
@@ -44,7 +44,7 @@
     "esp32c3-httpd-single-connection": false,
     "esp32c3-soft-i2c-sampling-architecture": false,
     "eink-caster-high-refresh": false,
-    "epaper-sensor-trend": true,
+    "epaper-sensor-trend": false,
     "franklin-oscillator-lc-meter": false,
     "patent-disclosure-skill-review": false,
     "web-serial-monitor": true,
@@ -55,7 +55,7 @@
     "pyocd-cortex-debug-late-attach": false,
     "windows-copy-full-path-context-menu": false,
     "ab-partition-flash-store": false,
-    "ab-partition-vs-flashdb": true,
+    "ab-partition-vs-flashdb": false,
     "esp32s3-sensor-driver-decoupling": false,
     "stm32-hal-spi-ws2812": true,
     "streaming-frame-parser": true,
@@ -64,7 +64,7 @@
     "air001-light-sensing-mutation-switch-433rf": true,
     "batch-ack-fifo-cache": true,
     "sync-request-response-fifo-exchange": true,
-    "downsampling-demo": true,
+    "downsampling-demo": false,
     "heart-rate-minmax-canvas-envelope": false,
     "cortex-debug-pyocd-startup-timeout-regex": false,
     "vscode-cppdbg-pyocd-main-breakpoint": false,
@@ -95,7 +95,7 @@
     "stm32-bootloader-exflash": false,
     "uart-dma-idle-fifo": false,
     "4g-serial-thread-architecture": false,
-    "ch58x-sleep-gpio-remap": true,
+    "ch58x-sleep-gpio-remap": false,
     "vibration-monitor-system-architecture": true,
     "n320a-modbus-gateway": true,
     "skill-iteration-methodology": false,
@@ -107,7 +107,7 @@
     "mcu-gas-sensor-nanoedgeai": false,
     "adc-key-low-power-wakeup": true,
     "fdm-cooling-shrinkage-groove": false,
-    "mcu-low-power-io-interrupt-timing": true,
+    "mcu-low-power-io-interrupt-timing": false,
     "power-voltage-low-power-sampling": true,
     "deltarune-lang-automation-review": false,
     "flashdb-kv-vs-struct-config": false,
@@ -137,7 +137,7 @@
     "waveform-minmax-downsampling": false,
     "blog-json-to-html-seo-upgrade": false,
     "esp-idf-vscode-openocd-second-board": false,
-    "esp32s3-esp-nn-sin-demo": true,
+    "esp32s3-esp-nn-sin-demo": false,
     "astar-grid-path-planning-svg": false,
     "dirty-region-lvgl-arm2d": false,
     "gaussian-distribution": false,
@@ -205,7 +205,8 @@
     "eink-thermometer-assembly-guide": true,
     "Complete_Design_Flaw_Causing_Microphone_Speech_Recognition_Failure": true,
     "ADC_DMA_Circular_Sampling_Synchronization_Considerations": true,
-    "Yishan_PM2_5_Module_TIA_Teardown_Analysis": true
+    "Yishan_PM2_5_Module_TIA_Teardown_Analysis": true,
+    "50Hz_Active_Twin_T_Notch_Filter_Analysis": true
   },
   "presets": [
     {
@@ -1483,6 +1484,12 @@
           "nodeId": "20f1c1fc-569c-4ca5-841a-0bc935732004",
           "order": 19,
           "disabledHere": false
+        },
+        {
+          "articleSlug": "50Hz_Active_Twin_T_Notch_Filter_Analysis",
+          "nodeId": "20f1c1fc-569c-4ca5-841a-0bc935732004",
+          "order": 20,
+          "disabledHere": false
         }
       ],
       "globalHidden": [
@@ -1710,11 +1717,26 @@
   ],
   "articles": [
     {
+      "slug": "50Hz_Active_Twin_T_Notch_Filter_Analysis",
+      "title": "50 Hz 双 T 有源陷波滤波器设计",
+      "date": "2026-12-15",
+      "folder": "50Hz_Active_Twin_T_Notch_Filter_Analysis",
+      "coverText": "抑制50Hz工频干扰\n双T有源陷波\n滤波器设计",
+      "tags": [
+        "陷波",
+        "滤波",
+        "50hz"
+      ],
+      "featured": true,
+      "hidden": false,
+      "uncategorized": false
+    },
+    {
       "slug": "Yishan_PM2_5_Module_TIA_Teardown_Analysis",
       "title": "拆解分析 益杉科技 pm2.5 颗粒计数器模块 跨阻放大器",
       "date": "2026-12-11",
       "folder": "Yishan_PM2_5_Module_TIA_Teardown_Analysis",
-      "coverText": "",
+      "coverText": "跨阻放大器",
       "tags": [
         "跨阻放大器"
       ],
@@ -2404,7 +2426,7 @@
         "工程调试",
         "RTOS"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
@@ -2438,7 +2460,7 @@
         "Web Audio API",
         "音效"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
@@ -2472,7 +2494,7 @@
         "BluFi",
         "工程调试"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
@@ -2943,7 +2965,7 @@
         "数据可视化",
         "传感器"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
@@ -3131,7 +3153,7 @@
         "系统设计",
         "A/B分区"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
@@ -3282,7 +3304,7 @@
         "降采样",
         "信号处理"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
@@ -3825,7 +3847,7 @@
         "寄存器映射",
         "工程调试"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
@@ -4039,7 +4061,7 @@
         "单片机",
         "中断"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
@@ -4526,7 +4548,7 @@
         "模型量化",
         "边缘AI"
       ],
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "uncategorized": false
     },
